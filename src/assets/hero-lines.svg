@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1600" height="1200" viewBox="0 0 1600 1200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Subtle warp so the lines feel organic (works on iOS/Android/desktop) -->
+    <filter id="warp" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.007 0.012" numOctaves="2" seed="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+
+    <!-- 1px horizontal lines repeated every 10px -->
+    <pattern id="linePattern" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 5 H10" stroke="#0f172a" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+
+    <!-- Soft radial fade so lines are most visible near center/right, fade at edges -->
+    <radialGradient id="fadeGradient" cx="60%" cy="40%" r="90%">
+      <stop offset="0%" stop-color="white" stop-opacity="1"/>
+      <stop offset="80%" stop-color="white" stop-opacity="1"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="fadeMask">
+      <rect width="100%" height="100%" fill="url(#fadeGradient)"/>
+    </mask>
+  </defs>
+
+  <!-- Fill the canvas with the line pattern, warp it, then fade edges -->
+  <rect width="100%" height="100%" fill="url(#linePattern)" filter="url(#warp)" mask="url(#fadeMask)"/>
+</svg>

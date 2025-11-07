@@ -1,0 +1,24 @@
+:root {
+  --color-bg-app: #0F1113;
+  --color-bg-surface: #15181C;
+  --color-bg-surface-alt: #1B1F24;
+  --color-bg-hover: #1F242A;
+  --color-border-subtle: rgba(255,255,255,0.06);
+  --color-border-strong: rgba(255,255,255,0.12);
+  --color-text-primary: #F5F7FA;
+  --color-text-secondary: #C2C7CE;
+  --color-text-dim: #8A9098;
+  --color-accent-teal: #00C2A6;
+  --color-accent-cyan: #29D4F4;
+  --color-status-confirmed: #00B46E;
+  --color-status-pending: #D6A037;
+  --color-status-urgent: #D94E4E;
+  --color-status-followup: #4098F5;
+  --color-status-newpt: #6E5DD9;
+  --radius-card: 12px;
+  --radius-row: 8px;
+  --radius-pill: 999px;
+  --shadow-card: 0 2px 4px -2px rgba(0,0,0,0.5), 0 4px 12px -6px rgba(0,0,0,0.55);
+  --shadow-card-hover: 0 4px 10px -4px rgba(0,0,0,0.6);
+  --font-stack: 'Inter', 'Manrope', 'Work Sans', system-ui, sans-serif;
+}

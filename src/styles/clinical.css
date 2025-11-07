@@ -1,0 +1,317 @@
+/* ------------------------------
+   Clinical Banner (top section)
+   ------------------------------ */
+
+.clinical-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #0f172a;
+  background: linear-gradient(180deg, #e8f5f8 0%, #f6fbfd 100%);
+  min-height: clamp(220px, 42vh, 460px);
+}
+.clinical-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--banner-url);
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: contain; /* show full image */
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 1;
+}
+.clinical-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(246, 251, 253, 0.96) 0%, rgba(246, 251, 253, 0.78) 45%, transparent 75%);
+  pointer-events: none;
+  z-index: 2;
+}
+.clinical-banner__inner {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 1.5rem);
+  padding-block: clamp(1.5rem, 4vh, 2rem);
+  height: 100%;
+  display: grid;
+  align-items: center;
+}
+.clinical-banner__content {
+  position: relative;
+  z-index: 3;
+  max-width: 44rem;
+  padding-block: clamp(1rem, 6vh, 3rem);
+}
+.clinical-title {
+  margin: 0 0 0.5rem 0;
+  font-weight: 800;
+  line-height: 1.05;
+  font-size: clamp(1.75rem, 3.4vw + 0.5rem, 3rem);
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+.clinical-subtitle {
+  margin: 0.5rem 0 1.25rem 0;
+  color: #334155;
+  font-size: clamp(0.95rem, 1.2vw + 0.4rem, 1.125rem);
+}
+.clinical-cta { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.btn-primary, .btn-outline {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  font-weight: 600; border-radius: 9999px; padding: 0.65rem 1rem; font-size: 0.95rem;
+  text-decoration: none; transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+.btn-primary { color: #fff; background: linear-gradient(90deg, #1e3a8a 0%, #0ea5e9 100%); box-shadow: 0 4px 12px rgba(2,132,199,.25); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(2,132,199,.32); }
+.btn-outline { color: #0f172a; background: #ffffffcc; border: 1px solid #e2e8f0; backdrop-filter: blur(6px); }
+.btn-outline:hover { background: #fff; transform: translateY(-1px); }
+@media (max-width: 1024px){ .clinical-banner { min-height: clamp(220px, 40vh, 420px);} .clinical-banner::before{ background-size: min(88vw, 720px) auto;} }
+
+/* ------------------------------
+   Shared container + buttons
+   ------------------------------ */
+.container { max-width: 1180px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 24px); }
+.req { color: #ef4444; margin-left: 2px; }
+.input {
+  width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px;
+  font-size: 0.98rem; color: #0f172a; outline: none; background: #fff;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.input:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96,165,250,.28); }
+.btn-next {
+  appearance: none; border: none; background: #1d4ed8; color: #fff; font-weight: 700;
+  padding: 12px 24px; border-radius: 8px; cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  box-shadow: 0 6px 16px rgba(29,78,216,.25);
+}
+.btn-next:hover { background: #1e40af; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(29,78,216,.32); }
+.field-label { display: inline-block; margin-bottom: 6px; color: #334155; font-weight: 600; font-size: 0.92rem; }
+
+/* ------------------------------
+   Stepper (with progress)
+   ------------------------------ */
+.stepper-wrap { background: transparent; padding-top: clamp(10px, 2vh, 16px); }
+.stepper {
+  position: relative; display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: clamp(8px, 2vw, 16px); align-items: start; margin: clamp(6px, 1.5vw, 12px) 0 clamp(10px, 2vw, 16px);
+}
+.stepper__line {
+  content: ""; position: absolute; top: 22px; left: 0; right: 0; height: 2px; background: #e2e8f0; z-index: 0;
+}
+.stepper__progress {
+  content: ""; position: absolute; top: 22px; left: 0; height: 2px; background: #34d399; z-index: 1; transition: width 240ms ease;
+}
+.step { position: relative; text-align: center; z-index: 2; }
+.dot {
+  margin: 0 auto 6px; width: 36px; height: 36px; border-radius: 999px;
+  background: #d1fae5; color: #065f46; font-weight: 700; display: grid; place-items: center;
+  border: 2px solid #bbf7d0; box-shadow: 0 1px 0 rgba(0,0,0,0.03) inset;
+}
+.step.active .dot { background: #34d399; color: #064e3b; border-color: #10b981; }
+.step.done .dot { background: #86efac; color: #065f46; border-color: #34d399; }
+.label { font-size: 0.85rem; color: #475569; font-weight: 600; }
+
+/* ------------------------------
+   Step 1 — Schedule section
+   ------------------------------ */
+.appointment-section { background: #fff; padding: clamp(16px, 3vw, 28px) 0 clamp(28px, 4vw, 40px); }
+.appt-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 16px; }
+.eyebrow { color: #ef4444; font-weight: 700; letter-spacing: 0.02em; font-size: 0.9rem; }
+.appt-title { margin: 6px 0 0 0; font-size: clamp(1.5rem, 2.8vw, 2.25rem); font-weight: 800; color: #0f172a; letter-spacing: -0.01em; }
+.doctor-name { margin-top: 6px; color: #991b1b; font-weight: 700; text-transform: uppercase; font-size: 0.95rem; }
+.fee { color: #0f172a; font-weight: 600; font-size: 0.98rem; white-space: nowrap; }
+.fee-amt { font-weight: 800; color: #1d4ed8; }
+.time-band { margin-top: 12px; padding: 10px 0 16px; color: #334155; border-bottom: 2px solid #e2e8f0; }
+.appt-form { margin-top: clamp(16px, 3vw, 24px); }
+.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 18px); }
+.form-actions { display: flex; justify-content: flex-end; margin-top: clamp(16px, 3vw, 22px); }
+@media (max-width: 900px){ .form-grid { grid-template-columns: 1fr; } .appt-head { grid-template-columns: 1fr; align-items: start; } .fee { margin-top: 6px; } }
+
+/* ------------------------------
+   Step 2 — Patient section
+   ------------------------------ */
+.patient-section { background: #fff; padding: clamp(18px, 3vw, 32px) 0 clamp(32px, 4vw, 46px); }
+.info-eyebrow { color: #ef4444; font-weight: 700; letter-spacing: 0.02em; font-size: 0.92rem; }
+.info-title { margin: 6px 0 16px; font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 800; color: #0f172a; letter-spacing: -0.01em; }
+.patient-form { margin-top: 4px; }
+.patient-row { max-width: 860px; }
+.patient-input-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.patient-input { max-width: 640px; }
+.patient-next { padding-inline: 24px; }
+.mobile-note { margin-top: 10px; font-size: 0.88rem; color: #2563eb; }
+@media (max-width: 640px){ .patient-input-row { grid-template-columns: 1fr; } .patient-next { width: 100%; } }
+
+.details-section {
+  background: #fff;
+  padding: clamp(18px, 3vw, 32px) 0 clamp(32px, 4vw, 46px);
+}
+
+.details-form { margin-top: 8px; }
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 18px);
+  margin-bottom: clamp(12px, 2vw, 18px);
+}
+
+.inline-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 2px;
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+.radio input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #1d4ed8; /* blue-700 */
+}
+
+.btn-outline-small {
+  appearance: none;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.btn-outline-small:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+}
+
+/* space-between actions on details step */
+.form-actions.space-between {
+  justify-content: space-between;
+}
+
+@media (max-width: 900px) {
+  .form-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Append these styles at the end of your existing clinical.css */
+
+/* Modal (confirmation) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5); /* slate-900/50 */
+  display: grid;
+  place-items: center;
+  z-index: 60;
+  padding: 16px;
+}
+
+.modal-card {
+  width: min(520px, 92vw);
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(2, 6, 23, 0.25);
+  padding: 22px 20px 18px;
+  text-align: center;
+}
+
+.modal-title {
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.modal-body {
+  color: #334155;
+  font-size: 1rem;
+  margin-bottom: 14px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Calendar (DatePicker) */
+.cal { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; background: #fff; max-width: 360px; }
+.cal--disabled { opacity: 0.6; pointer-events: none; }
+.cal__header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.cal__title { font-weight: 700; color: #0f172a; }
+.cal__nav { appearance: none; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; }
+.cal__nav:hover { background: #f8fafc; }
+.cal__week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 4px; font-size: 0.8rem; color: #64748b; text-align: center; }
+.cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal__cell { height: 36px; border-radius: 8px; border: none; display: grid; place-items: center; font-weight: 600; font-size: 0.95rem; }
+.cal__cell--empty { height: 36px; }
+.cal__cell--disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+.cal__cell--available { background: #dbeafe; color: #1d4ed8; cursor: pointer; border: 1px solid #93c5fd; }
+.cal__cell--available:hover { background: #bfdbfe; }
+.cal__cell--selected { background: #1d4ed8 !important; color: #fff !important; border-color: #1d4ed8 !important; }
+
+/* Existing styles for sections, buttons, modal remain as you added earlier */
+/* DateInput input-box + popover */
+.dp { position: relative; width: 100%; }
+.dp__control {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 20px 1fr 18px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1; /* slate-300 */
+  border-radius: 6px;
+  background: #fff;
+  color: #0f172a;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.dp__control:hover { background: #f8fafc; }
+.dp__control:focus-visible { outline: none; border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96,165,250,.28); }
+.dp__control.is-disabled { opacity: .6; cursor: not-allowed; }
+.dp__icon { color: #64748b; display: grid; place-items: center; }
+.dp__chev { color: #64748b; justify-self: end; }
+.dp__value { font-size: .98rem; }
+.dp__value.is-placeholder { color: #94a3b8; } /* grey "DD/MM/YYYY" or today's display */
+
+.dp__popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  background: #fff;
+  border: 1px solid #e2e8f0; /* slate-200 */
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(2,6,23,.20);
+  padding: 10px;
+}
+
+/* Calendar skeleton (shared with previous code) */
+.cal { width: 320px; }
+.cal__header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.cal__title { font-weight: 700; color: #0f172a; }
+.cal__nav { appearance: none; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; }
+.cal__nav:hover { background: #f8fafc; }
+.cal__week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 4px; font-size: 0.8rem; color: #64748b; text-align: center; }
+.cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal__cell { height: 36px; border-radius: 8px; border: none; display: grid; place-items: center; font-weight: 600; font-size: 0.95rem; }
+.cal__cell--empty { height: 36px; }
+.cal__cell--disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+.cal__cell--available { background: #dbeafe; color: #1d4ed8; cursor: pointer; border: 1px solid #93c5fd; }
+.cal__cell--available:hover { background: #bfdbfe; }
+.cal__cell--selected { background: #1d4ed8 !important; color: #fff !important; border-color: #1d4ed8 !important; }
