@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import '../styles/tokens.css';
-import '../styles/dashboard.css';
+import '../../styles/tokens.css';
+import '../../styles/dashboard.css';
 
-import DoctorLogin from '../DoctorLogin';
+
 import { DoctorDashboard } from './DoctorDashboard';
 import { getDoctorToken, clearDoctorToken } from '../../lib/doctorAuthApi';
-import { subscribeDoctorAuthChange } from '../../lib/doctorAuthEvents';
+import DoctorLogin from './DoctorLogin';
 
 const STORAGE_KEY = 'doctorToken';
 
@@ -66,3 +66,7 @@ const DoctorPortal: React.FC = () => {
 };
 
 export default DoctorPortal;
+
+function subscribeDoctorAuthChange(arg0: ({ token: newToken }: { token: any; }) => void) {
+  throw new Error('Function not implemented.');
+}
