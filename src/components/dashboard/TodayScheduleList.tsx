@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScheduleRowItem } from './ScheduleRowItem';
 
-type Status = 'pending' | 'confirmed' | 'urgent' | 'followup' | 'new-patient';
+type Status = 'pending' | 'confirmed' | 'urgent' | 'followup' | 'new-patient' | 'completed' | 'neutral';
 
 export interface TodayScheduleItem {
   id: number;
@@ -14,24 +14,26 @@ export interface TodayScheduleItem {
 
 interface Props {
   items: TodayScheduleItem[];
+  onOpenPrescription: (id: number) => void;
 }
 
-export const TodayScheduleList: React.FC<Props> = ({ items }) => {
+export const TodayScheduleList: React.FC<Props> = ({ items, onOpenPrescription }) => {
   if (!items || items.length === 0) {
     return <div className="schedule-empty">No appointments scheduled today.</div>;
   }
 
   return (
     <div className="schedule-list">
-      {items.map(it => (
+      {items.map((it) => (
         <ScheduleRowItem
           key={it.id}
+          id={it.id}
           name={it.patientName}
           time={it.time}
           durationMinutes={it.durationMinutes}
           type={it.type}
           status={it.status}
-          onView={() => console.log('view', it.id)}
+          onView={onOpenPrescription}
         />
       ))}
     </div>

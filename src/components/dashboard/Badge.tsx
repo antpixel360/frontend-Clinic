@@ -7,6 +7,7 @@ type Variant =
   | 'urgent'
   | 'followup'
   | 'new-patient'
+  | 'completed'
   | 'neutral';
 
 export const Badge: React.FC<{ variant: Variant; children: React.ReactNode }> = ({ variant, children }) => {

@@ -1,29 +1,23 @@
-import React, {
-  useCallback,
-  useEffect,
-  useRef,
-  useState
-} from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Menu,
   X,
+  CalendarCheck,
+  ChevronDown,
+  ShieldCheck,
   Home as HomeIcon,
   Info,
   Phone,
-  CalendarCheck,
   Stethoscope,
   MapPin,
   BookOpen,
-  ChevronDown,
-  Video,
-  ShieldCheck
+  Video
 } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
 import logo from "../assets/santosh.png";
+import { isDoctorLoggedIn, clearDoctorToken } from "../lib/doctorAuthApi";
 
-/**
- * Navigation links (desktop + mobile)
- */
+/* -------------------- Static Config -------------------- */
 const NAV_LINKS: { label: string; id: string }[] = [
   { label: "Home", id: "home" },
   { label: "About", id: "about" },
@@ -35,10 +29,10 @@ const NAV_LINKS: { label: string; id: string }[] = [
 
 const TAGLINE =
   "Where every patient matters — backed by 11 years of clinical excellence.";
-
 const TYPING_SPEED_MS = 45;
 
 const Navbar: React.FC = () => {
+  /* -------------------- State -------------------- */
   const [showOdia, setShowOdia] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookOpen, setBookOpen] = useState(false);
@@ -46,14 +40,13 @@ const Navbar: React.FC = () => {
 
   const [typedText, setTypedText] = useState("");
   const [isTyping, setIsTyping] = useState(true);
-
   const [scrolled, setScrolled] = useState(false);
 
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
 
-  /* ----------------------- Scroll effect (shrink) ----------------------- */
+  /* -------------------- Scroll shrink effect -------------------- */
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
@@ -61,13 +54,13 @@ const Navbar: React.FC = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  /* ----------------------- Odia / English toggle ------------------------ */
+  /* -------------------- Language toggle -------------------- */
   useEffect(() => {
     const interval = setInterval(() => setShowOdia(prev => !prev), 4000);
     return () => clearInterval(interval);
   }, []);
 
-  /* ----------------------- Typing effect -------------------------------- */
+  /* -------------------- Typing effect for tagline -------------------- */
   useEffect(() => {
     let i = 0;
     setTypedText("");
@@ -84,7 +77,7 @@ const Navbar: React.FC = () => {
     return () => clearInterval(run);
   }, []);
 
-  /* ----------------------- Outside click / ESC for dropdown ------------- */
+  /* -------------------- Outside click + ESC for dropdown -------------------- */
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (
@@ -99,6 +92,7 @@ const Navbar: React.FC = () => {
       if (e.key === "Escape") {
         setBookOpen(false);
         setMenuOpen(false);
+        setMobileBookOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClick);
@@ -109,30 +103,24 @@ const Navbar: React.FC = () => {
     };
   }, [bookOpen]);
 
-  /* ----------------------- Body scroll lock for mobile ------------------ */
+  /* -------------------- Lock body scroll when mobile menu open -------------------- */
   useEffect(() => {
-    if (menuOpen) {
-      document.documentElement.style.overflow = "hidden";
-    } else {
-      document.documentElement.style.overflow = "";
-    }
+    document.documentElement.style.overflow = menuOpen ? "hidden" : "";
   }, [menuOpen]);
 
-  /* ----------------------- Helpers -------------------------------------- */
+  /* -------------------- Helpers -------------------- */
   const scrollToId = useCallback(
     (id: string) => {
       setBookOpen(false);
       setMenuOpen(false);
       setMobileBookOpen(false);
-      // If already on home route and element exists, smooth scroll
       if (location.pathname === "/") {
         const el = document.getElementById(id);
         if (el) {
           el.scrollIntoView({ behavior: "smooth", block: "start" });
           return;
         }
-        // fallback: set hash
-        window.location.hash = id;
+        window.location.hash = id; // fallback
       } else {
         navigate("/", { state: { scrollTo: id } });
       }
@@ -145,20 +133,30 @@ const Navbar: React.FC = () => {
     scrollToId(id);
   };
 
-  const isActive = (id: string) => {
-    // If on home and hash matches OR scrolled section maybe in view
-    if (location.pathname !== "/") return false;
-    if (location.hash === `#${id}`) return true;
-    return false;
-  };
+  const isActive = (id: string) =>
+    location.pathname === "/" && location.hash === `#${id}`;
 
   const normalizeHref = (id: string) => `#${id}`;
 
-  /* ----------------------- Desktop dropdown toggle ---------------------- */
   const toggleBook = () => setBookOpen(v => !v);
-
-  /* ----------------------- Mobile hamburger toggle ---------------------- */
   const toggleMenu = () => setMenuOpen(v => !v);
+
+  /* -------------------- Doctor portal click -------------------- */
+  const handleDoctorClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    setBookOpen(false);
+    setMobileBookOpen(false);
+
+    if (isDoctorLoggedIn()) {
+      console.log("[Navbar] Logout via Doctor button");
+      clearDoctorToken();
+      navigate("/doctor", { replace: true });
+    } else {
+      console.log("[Navbar] Go to doctor portal login");
+      navigate("/doctor");
+    }
+  };
 
   return (
     <nav
@@ -168,13 +166,14 @@ const Navbar: React.FC = () => {
       aria-label="Primary navigation"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Row */}
+        {/* Top Row */}
         <div className="flex items-center justify-between min-h-[64px] transition-all duration-300">
           {/* Brand */}
           <button
             onClick={() => scrollToId("home")}
             className="group flex items-center gap-3 focus:outline-none"
             aria-label="Go to home"
+            type="button"
           >
             <div
               className={`relative rounded-full overflow-hidden border border-blue-800 bg-blue-900 flex items-center justify-center transition-transform ${
@@ -183,7 +182,7 @@ const Navbar: React.FC = () => {
             >
               <img
                 src={logo}
-                alt=""
+                alt="Clinic Logo"
                 className="object-cover w-full h-full select-none pointer-events-none"
                 draggable="false"
               />
@@ -203,7 +202,7 @@ const Navbar: React.FC = () => {
             </div>
           </button>
 
-          {/* Desktop navigation */}
+          {/* Desktop Nav */}
           <div className="hidden lg:flex items-center gap-7">
             {NAV_LINKS.map(link => (
               <a
@@ -227,13 +226,14 @@ const Navbar: React.FC = () => {
               </a>
             ))}
 
-            {/* Book Consultation dropdown */}
+            {/* Book Consultation Dropdown */}
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={toggleBook}
                 aria-haspopup="true"
                 aria-expanded={bookOpen}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 text-white text-sm font-semibold shadow-md hover:shadow-lg focus:outline-none focus-visible:ring-2 ring-white/40 transition"
+                type="button"
               >
                 <CalendarCheck className="w-5 h-5" />
                 <span>Book Consultation</span>
@@ -290,41 +290,44 @@ const Navbar: React.FC = () => {
               </div>
             </div>
 
-            {/* Doctor (Admin) button */}
-            <Link
-              to="/doctor"
+            {/* Doctor Portal Button */}
+            <button
+              onClick={handleDoctorClick}
+              data-test="doctor-portal-btn"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-sky-400/60 text-sky-300 hover:text-white hover:bg-sky-500/10 focus:outline-none focus-visible:ring-2 ring-white/30 transition text-sm font-semibold"
               aria-label="Doctor portal"
+              type="button"
             >
               <ShieldCheck className="w-5 h-5" />
-              Doctor
-            </Link>
-          </div>
-
-          {/* Mobile controls */}
-          <div className="flex items-center lg:hidden">
-            <button
-              onClick={toggleMenu}
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              className="p-2 rounded-md text-blue-50 hover:bg-blue-800/60 focus:outline-none focus-visible:ring-2 ring-white/40 transition"
-            >
-              <Menu
-                className={`w-7 h-7 transition-transform duration-300 ${
-                  menuOpen ? "scale-0 rotate-90" : "scale-100"
-                }`}
-              />
-              <X
-                className={`w-7 h-7 absolute transition-transform duration-300 ${
-                  menuOpen ? "scale-100 rotate-0" : "scale-0 -rotate-90"
-                }`}
-              />
+              {isDoctorLoggedIn() ? "Doctor (Logout)" : "Doctor"}
             </button>
           </div>
+
+          {/* Mobile Menu Toggle */}
+            <div className="flex items-center lg:hidden">
+              <button
+                onClick={toggleMenu}
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={menuOpen}
+                className="p-2 rounded-md text-blue-50 hover:bg-blue-800/60 focus:outline-none focus-visible:ring-2 ring-white/40 transition relative"
+                type="button"
+              >
+                <Menu
+                  className={`w-7 h-7 transition-transform duration-300 ${
+                    menuOpen ? "scale-0 rotate-90" : "scale-100"
+                  }`}
+                />
+                <X
+                  className={`w-7 h-7 absolute top-2 left-2 transition-transform duration-300 ${
+                    menuOpen ? "scale-100 rotate-0" : "scale-0 -rotate-90"
+                  }`}
+                />
+              </button>
+            </div>
         </div>
       </div>
 
-      {/* Mobile side panel */}
+      {/* Mobile Side Panel */}
       <div
         className={`fixed inset-y-0 left-0 w-[270px] bg-blue-950 shadow-xl transform transition-transform duration-300 z-40 flex flex-col ${
           menuOpen ? "translate-x-0" : "-translate-x-full"
@@ -337,7 +340,7 @@ const Navbar: React.FC = () => {
           <div className="flex items-center gap-3">
             <img
               src={logo}
-              alt=""
+              alt="Logo"
               className="w-12 h-12 rounded-full border border-blue-800 object-cover"
             />
             <span className="font-bold text-sm">
@@ -348,6 +351,7 @@ const Navbar: React.FC = () => {
             onClick={toggleMenu}
             aria-label="Close menu"
             className="p-2 rounded-md text-blue-50 hover:bg-blue-800/60 focus:outline-none focus-visible:ring-2 ring-white/40 transition"
+            type="button"
           >
             <X className="w-6 h-6" />
           </button>
@@ -362,7 +366,11 @@ const Navbar: React.FC = () => {
             <a
               key={l.id}
               href={normalizeHref(l.id)}
-              onClick={handleNavClick(l.id)}
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick(l.id)(e);
+                toggleMenu();
+              }}
               className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-blue-100 hover:text-white hover:bg-blue-800/50 transition"
             >
               {l.id === "home" && <HomeIcon className="w-5 h-5" />}
@@ -375,12 +383,13 @@ const Navbar: React.FC = () => {
             </a>
           ))}
 
-          {/* Mobile Book Consultation accordion */}
+          {/* Mobile Book Consultation Accordion */}
           <div className="mt-2">
             <button
               onClick={() => setMobileBookOpen(v => !v)}
               aria-expanded={mobileBookOpen}
               className="flex items-center justify-between w-full px-4 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 shadow-md text-sm"
+              type="button"
             >
               <span className="flex items-center gap-2">
                 <CalendarCheck className="w-5 h-5" />
@@ -426,16 +435,20 @@ const Navbar: React.FC = () => {
             </div>
           </div>
 
-          {/* Mobile: Doctor portal button */}
-          <Link
-            to="/doctor"
-            onClick={() => setMenuOpen(false)}
+          {/* Mobile Doctor Portal Button */}
+          <button
+            onClick={(e) => {
+              handleDoctorClick(e);
+              toggleMenu();
+            }}
             className="mt-3 flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-sky-400/60 text-sky-300 hover:text-white hover:bg-sky-500/10 transition text-sm font-semibold"
             aria-label="Doctor portal"
+            type="button"
+            data-test="doctor-portal-btn-mobile"
           >
             <ShieldCheck className="w-5 h-5" />
-            Doctor
-          </Link>
+            {isDoctorLoggedIn() ? "Doctor (Logout)" : "Doctor"}
+          </button>
         </nav>
 
         <div className="px-5 py-4 text-[0.65rem] text-blue-300 border-t border-blue-800/40">
@@ -443,7 +456,7 @@ const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile overlay */}
+      {/* Mobile Overlay */}
       {menuOpen && (
         <div
           className="fixed inset-0 bg-black/40 backdrop-blur-sm z-30 lg:hidden"

@@ -1,29 +1,57 @@
-body {
+/* Scope + page offset so content is below the fixed Navbar */
+.doctor-theme {
   font-family: var(--font-stack);
   background: var(--color-bg-app);
   color: var(--color-text-primary);
+  min-height: 100vh;
+}
+.doctor-page {
+  padding-top: 88px; /* ensures header starts below the fixed Navbar */
 }
 
+/* Header block just under Navbar */
+.dashboard-header {
+  padding: 0 28px 4px 28px;
+}
+.dashboard-header__title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  margin: 0;
+}
+.dashboard-header__date {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.dashboard-header__hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.dashboard-header__error {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #ff6b6b;
+}
+
+/* Layout grid */
 .dashboard-grid {
   display: flex;
   flex-direction: column;
   gap: 28px;
-  padding: 28px;
+  padding: 12px 28px 28px;
 }
-
 .dashboard-grid__row {
   display: grid;
   gap: 28px;
 }
-
 .dashboard-grid__row:first-child {
   grid-template-columns: 1fr 1fr;
 }
-
 .dashboard-grid__row:last-child {
   grid-template-columns: 1.6fr 1.2fr;
 }
-
 @media (max-width: 1100px) {
   .dashboard-grid__row {
     grid-template-columns: 1fr !important;
@@ -104,7 +132,7 @@ body {
   padding: 8px 20px 20px;
 }
 
-/* Schedule list */
+/* Today schedule */
 .schedule-list {
   display: flex;
   flex-direction: column;
@@ -204,26 +232,12 @@ body {
   align-items: center;
   gap: 4px;
 }
-.badge--pending {
-  background: rgba(214,160,55,0.15);
-  color: var(--color-status-pending);
-}
-.badge--confirmed {
-  background: rgba(0,180,110,0.18);
-  color: var(--color-status-confirmed);
-}
-.badge--urgent {
-  background: rgba(217,78,78,0.18);
-  color: var(--color-status-urgent);
-}
-.badge--followup {
-  background: rgba(64,152,245,0.20);
-  color: var(--color-status-followup);
-}
-.badge--new-patient {
-  background: rgba(110,93,217,0.22);
-  color: var(--color-status-newpt);
-}
+.badge--pending { background: rgba(214,160,55,0.15); color: var(--color-status-pending); }
+.badge--confirmed { background: rgba(0,180,110,0.18); color: var(--color-status-confirmed); }
+.badge--urgent { background: rgba(217,78,78,0.18); color: var(--color-status-urgent); }
+.badge--followup { background: rgba(64,152,245,0.20); color: var(--color-status-followup); }
+.badge--new-patient { background: rgba(110,93,217,0.22); color: var(--color-status-newpt); }
+.badge--completed { background: rgba(0,180,110,0.28); color: var(--color-status-confirmed); }
 
 /* Buttons */
 .btn-view {
@@ -237,23 +251,18 @@ body {
   cursor: pointer;
   transition: filter .15s;
 }
-.btn-view:hover {
-  filter: brightness(1.07);
-}
-.btn-view:active {
-  filter: brightness(.92);
-}
+.btn-view:hover { filter: brightness(1.07); }
+.btn-view:active { filter: brightness(.92); }
+.btn-view.alt { background: #edf2f7; color: #222; }
+.btn-view.alt:hover { filter: none; background: #e2e8f0; }
 
-/* Empty states */
-.schedule-empty,
-.upcoming-empty {
+/* Empty + loading */
+.schedule-empty, .upcoming-empty {
   font-size: 12.5px;
   color: var(--color-text-dim);
   padding: 14px 4px;
   text-align: center;
 }
-
-/* Loading */
 .loading-spinner {
   font-size: 12px;
   color: var(--color-text-secondary);
@@ -261,11 +270,160 @@ body {
   text-align: center;
 }
 
-/* Accessibility focus */
+/* Focus */
 .schedule-row:focus-visible,
 .upcoming-row:focus-visible,
 .btn-view:focus-visible,
 .stat-card__icon:focus-visible {
   outline: 2px solid var(--color-accent-cyan);
   outline-offset: 3px;
+}
+
+/* ---------------- Prescription Modal (UI) ---------------- */
+.prescription-modal__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 60px 24px 40px;
+  z-index: 200;
+}
+.prescription-modal {
+  width: 100%;
+  max-width: 780px;
+  background: #ffffff;
+  color: #111;
+  border-radius: 14px;
+  box-shadow: 0 10px 32px -8px rgba(0,0,0,0.4);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: var(--font-stack);
+}
+.prescription-modal__header {
+  padding: 18px 24px 12px;
+  border-bottom: 1px solid #e2e5e9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.prescription-modal__title { font-size: 18px; font-weight: 600; margin: 0; }
+.prescription-modal__close {
+  background: none; border: none; font-size: 24px; line-height: 1;
+  cursor: pointer; color: #444; padding: 4px 6px; border-radius: 6px;
+}
+.prescription-modal__close:hover { background: #f1f3f5; }
+.prescription-modal__meta {
+  padding: 10px 24px 0; font-size: 13px; display: flex; gap: 28px; flex-wrap: wrap;
+}
+.prescription-modal__error { padding: 10px 24px 0; font-size: 12px; color: #c92a2a; }
+.prescription-modal__form { padding: 16px 24px 8px; flex: 1; display: flex; flex-direction: column; }
+.prescription-modal__row { display: flex; gap: 12px; flex-wrap: wrap; }
+.prescription-modal__label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: #495057;
+}
+.prescription-modal__input {
+  background: #fff; border: 1px solid #d0d5db; border-radius: 8px; padding: 8px 10px; font-size: 13px; min-width: 160px;
+}
+.prescription-modal__input.small { min-width: 90px; }
+.prescription-modal__input:focus { outline: 2px solid #4dabf7; outline-offset: 1px; }
+.prescription-modal__textarea {
+  background: #fff; border: 1px solid #d0d5db; border-radius: 10px; padding: 12px 14px; font-size: 13px;
+  font-family: var(--font-stack); resize: vertical; min-height: 320px; line-height: 1.4; margin-top: 4px;
+}
+.prescription-modal__textarea:focus { outline: 2px solid #4dabf7; outline-offset: 1px; }
+.prescription-modal__footer {
+  border-top: 1px solid #e2e5e9; padding: 14px 24px; display: flex; gap: 12px; justify-content: flex-end;
+}
+
+/* ---------------- A4 fixed canvas with letterhead background (PRINT ONLY) ---------------- */
+
+/* Always keep the inline A4 canvas hidden on screen */
+.rx-fixed-page { display: none !important; }
+
+/* Full A4 canvas geometry (kept here for print) */
+.rx-fixed-page {
+  position: relative;
+  width: 210mm;
+  height: 296.5mm;      /* slightly less than 297 to avoid page overflow */
+  margin: 0 auto;
+  box-sizing: border-box;
+  background: #fff !important;
+  color: #111 !important;
+  border: none;
+  padding: 0;
+}
+.rx-bg {
+  position: absolute;
+  inset: 0;
+  width: 210mm;
+  height: 296.5mm;
+  object-fit: contain;  /* avoid cropping your letterhead */
+  background: #fff;
+  z-index: 0;
+}
+.rx-field {
+  position: absolute;
+  font-size: 12px;
+  z-index: 1;
+  color: #111 !important;
+  white-space: pre-wrap;
+  line-height: 1.3;
+}
+.rx-date    { top: 24mm; right: 18mm; }
+.rx-patient { top: 42mm; left: 18mm; }
+.rx-id      { top: 42mm; right: 18mm; }
+.rx-wt      { top: 50mm; left: 18mm; }
+.rx-bp      { top: 50mm; left: 55mm; }
+.rx-next    { top: 50mm; right: 18mm; }
+.rx-body-text {
+  top: 60mm; left: 18mm; right: 18mm; bottom: 70mm;
+  overflow: hidden;
+}
+.rx-qr {
+  position: absolute; bottom: 20mm; left: 18mm;
+  width: 28mm; height: 28mm; object-fit: contain; z-index: 1;
+}
+
+/* ---------------- Single consolidated PRINT block ---------------- */
+@media print {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    overflow: hidden !important;
+  }
+  @page {
+    size: A4;
+    margin: 0; /* Use None margins in the print dialog too */
+  }
+
+  /* Hide app chrome */
+  nav,
+  .dashboard-header,
+  .dashboard-grid,
+  .doctor-theme > *:not(.prescription-modal__overlay) {
+    display: none !important;
+  }
+
+  /* Keep overlay but neutralize it */
+  .prescription-modal__overlay {
+    position: static !important;
+    inset: auto !important;
+    padding: 0 !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Hide interactive modal UI */
+  .prescription-modal { display: none !important; }
+
+  /* Only show the A4 canvas during print */
+  .rx-fixed-page { display: block !important; }
 }

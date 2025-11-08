@@ -1,12 +1,11 @@
 import React from 'react';
 import { Badge } from './Badge';
 
-
 interface UpcomingRowItemProps {
   name: string;
   dateText: string; // formatted
   status: 'pending' | 'confirmed';
-  tags?: string[]; // e.g. ["Follow-up","New Patient"]
+  tags?: string[];
   onView?: () => void;
 }
 

@@ -1,14 +1,18 @@
+import { dispatchDoctorAuthChange } from "./doctorAuthEvents";
+
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8080";
 
 // token helpers
 export function saveDoctorToken(token: string) {
   localStorage.setItem("doctorToken", token);
+  dispatchDoctorAuthChange({ token, action: 'login' });
 }
 export function getDoctorToken(): string | null {
   return localStorage.getItem("doctorToken");
 }
 export function clearDoctorToken() {
   localStorage.removeItem("doctorToken");
+  dispatchDoctorAuthChange({ token: null, action: 'logout' });
 }
 export function isDoctorLoggedIn(): boolean {
   return !!getDoctorToken();
@@ -41,7 +45,7 @@ export async function verifyDoctorOtp(mobile: string, code: string) {
   if (!res.ok) throw new Error((data as any)?.error || `OTP verification failed (${res.status})`);
   const token = (data as any).token as string;
   if (!token) throw new Error("Login failed: no token returned");
-  saveDoctorToken(token);
+  saveDoctorToken(token); // dispatches event
   return token;
 }
 
