@@ -1,14 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import '../../styles/tokens.css';
-import '../../styles/dashboard.css';
+import React, { useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import "../../styles/tokens.css";
+import "../../styles/dashboard.css";
 
 
-import { DoctorDashboard } from './DoctorDashboard';
-import { getDoctorToken, clearDoctorToken } from '../../lib/doctorAuthApi';
-import DoctorLogin from './DoctorLogin';
+import { getDoctorToken, clearDoctorToken, saveDoctorToken } from "../../lib/doctorAuthApi";
+import DoctorLogin from "./DoctorLogin";
+import { subscribeDoctorAuthChange } from "../../lib/doctorAuthEvents";
+import DoctorDashboard from "./DoctorDashboard";
 
-const STORAGE_KEY = 'doctorToken';
+const STORAGE_KEY = "doctorToken";
 
 const DoctorPortal: React.FC = () => {
   const [token, setToken] = useState<string | null>(null);
@@ -24,8 +25,8 @@ const DoctorPortal: React.FC = () => {
   useEffect(() => {
     const unsub = subscribeDoctorAuthChange(({ token: newToken }) => {
       setToken(newToken);
-      if (!newToken && location.pathname !== '/doctor') {
-        navigate('/doctor', { replace: true });
+      if (!newToken && location.pathname !== "/doctor") {
+        navigate("/doctor", { replace: true });
       }
     });
     return unsub;
@@ -43,13 +44,14 @@ const DoctorPortal: React.FC = () => {
   }, [token]);
 
   function handleAuthenticated(newToken: string) {
-    localStorage.setItem(STORAGE_KEY, newToken);
+    // Use API helper so auth event is dispatched
+    saveDoctorToken(newToken);
     setToken(newToken);
   }
 
   function handleLogout() {
-    clearDoctorToken();
-    navigate('/doctor', { replace: true });
+    clearDoctorToken(); // dispatches logout event
+    navigate("/doctor", { replace: true });
   }
 
   return (
@@ -66,7 +68,3 @@ const DoctorPortal: React.FC = () => {
 };
 
 export default DoctorPortal;
-
-function subscribeDoctorAuthChange(arg0: ({ token: newToken }: { token: any; }) => void) {
-  throw new Error('Function not implemented.');
-}

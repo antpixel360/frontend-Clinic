@@ -1,0 +1,196 @@
+/* Premium About page polish (light theme) */
+
+/* Subtle neurology-themed hero */
+.about-hero {
+  position: relative;
+  background:
+    radial-gradient(120% 140% at 10% 0%, rgba(141, 192, 255, 0.18), rgba(255,255,255,0) 40%),
+    radial-gradient(120% 120% at 95% 20%, rgba(56, 189, 248, 0.12), rgba(255,255,255,0) 45%),
+    linear-gradient(#ffffff, #ffffff);
+  overflow: hidden;
+}
+.about-hero::after {
+  /* faint neuro lines */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(15, 76, 129, 0.06) 0px,
+      rgba(15, 76, 129, 0.06) 2px,
+      transparent 2px,
+      transparent 10px
+    );
+  mask-image: radial-gradient(80% 60% at 80% 0%, rgba(0,0,0,0.35), transparent 70%);
+  pointer-events: none;
+}
+
+/* Reusable chips and buttons */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-weight: 600;
+  line-height: 1;
+}
+.chip--blue {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #c7ddff;
+}
+.chip--cyan {
+  background: #ecfeff;
+  color: #0e7490;
+  border-color: #b6f4ff;
+}
+.chip--outline {
+  background: #ffffff;
+  color: #334155;
+  border-color: #e2e8f0;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #2563eb, #0ea5e9 60%, #06b6d4);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -14px rgba(37, 99, 235, 0.7);
+  transition: filter .15s ease, transform .15s ease, box-shadow .15s ease;
+  text-decoration: none;
+}
+.btn-primary:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 32px -16px rgba(14, 165, 233, 0.6);
+}
+
+.btn-soft {
+  display: inline-flex;
+  align-items: center;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1px solid #d8e3ef;
+  color: #0f172a;
+  background: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .15s, border-color .15s, transform .15s, box-shadow .15s;
+}
+.btn-soft:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px -12px rgba(2, 132, 199, 0.15);
+}
+
+/* Section title underline accent */
+.section-title {
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  font-weight: 700;
+  color: #0f172a;
+  position: relative;
+  display: inline-block;
+  padding-bottom: 8px;
+}
+.section-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 58%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #22d3ee);
+}
+
+/* Timeline */
+.timeline {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 2px;
+  bottom: 2px;
+  width: 2px;
+  background: linear-gradient(#cfe4ff, #e5f7ff);
+}
+.timeline__item {
+  position: relative;
+  padding-left: 36px;
+  margin-bottom: 18px;
+}
+.timeline__dot {
+  position: absolute;
+  left: 3px;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.15);
+}
+.timeline__dot--blue { background: #3b82f6; }
+.timeline__body p { margin: 0.25rem 0 0; }
+
+/* Check lines */
+.checkline {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e6eef6;
+  box-shadow: 0 6px 18px -12px rgba(2, 132, 199, 0.12);
+}
+.checkline__icon {
+  display: inline-grid;
+  place-items: center;
+  color: #10b981;
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+/* Sidebar cards */
+.about-card {
+  background: #ffffff;
+  border: 1px solid #e5edf6;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 10px 28px -16px rgba(2, 132, 199, 0.18);
+}
+.about-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #e8eef6;
+}
+.about-row:last-child { border-bottom: 0; }
+.about-term { color: #6b7280; }
+.about-desc { color: #0f172a; font-weight: 600; text-align: right; }
+
+/* Small screens tweaks */
+@media (max-width: 1024px) {
+  .about-card.sticky { position: static; }
+}

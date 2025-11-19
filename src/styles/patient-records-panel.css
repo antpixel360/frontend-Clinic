@@ -1,0 +1,192 @@
+.patient-records-panel {
+  background: linear-gradient(180deg,#0c0d0f 0%,#101214 100%);
+  border: 1px solid #1e242b;
+  border-radius: 14px;
+  padding: 1rem 1.05rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  color: #e5eaf0;
+}
+
+.panel-header {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+  color: #f8fafc;
+}
+
+.filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: flex-end;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+
+.filter-label {
+  font-size: .58rem;
+  font-weight: 700;
+  letter-spacing: .55px;
+  text-transform: uppercase;
+  color: #5f6b78;
+}
+
+.filter-select,
+.filter-input {
+  background: #14181d;
+  border: 1px solid #26313b;
+  color: #e5eaf0;
+  font-size: .72rem;
+  padding: .5rem .6rem;
+  border-radius: 8px;
+  outline: none;
+  min-width: 160px;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.filter-select:focus,
+.filter-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37,99,235,.35);
+}
+
+.filter-clear-btn {
+  align-self: flex-start;
+  background: #1d2a38;
+  border: 1px solid #2d4256;
+  color: #b9c4ce;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+  padding: .48rem .75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.filter-clear-btn:hover {
+  background:#27394d;
+  border-color:#37536d;
+  color:#fff;
+}
+
+.panel-body {
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+}
+
+.loading-state,
+.error-state,
+.empty-state {
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: .4px;
+  padding: .55rem .7rem;
+  border-radius: 8px;
+  background:#162029;
+  border:1px solid #23303b;
+  color:#cbd5e1;
+}
+
+.empty-state.subtle {
+  background: none;
+  border: 1px dashed #2b3945;
+  color: #6b7883;
+}
+
+.records-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+}
+
+.record-row {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  background: #14181d;
+  border: 1px solid #1f262d;
+  border-radius: 10px;
+  padding: .6rem .7rem;
+}
+
+.record-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+  align-items: center;
+  font-size: .7rem;
+  font-weight: 600;
+}
+
+.record-time {
+  font-weight: 700;
+  color: #93c5fd;
+}
+
+.record-name {
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.record-type {
+  font-weight: 600;
+  color: #c3d3e1;
+}
+
+.record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  font-size: .6rem;
+  font-weight: 600;
+  letter-spacing: .4px;
+  color:#8ca3b8;
+}
+
+.status-badge {
+  padding: .25rem .5rem;
+  border-radius: 6px;
+  font-size: .55rem;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  font-weight: 700;
+  background:#223042;
+  color:#fff;
+}
+.status-pending { background: #854d0e; }
+.status-completed { background: #0d5c37; }
+.status-cancelled { background: #6b1a1a; }
+
+.record-location {
+  background:#1d2732;
+  padding:.25rem .5rem;
+  border-radius:6px;
+  font-size:.55rem;
+  font-weight:700;
+  letter-spacing:.5px;
+}
+
+.record-notes {
+  font-size: .58rem;
+  font-weight: 500;
+  color: #9fb1c1;
+  line-height: 1.35;
+}

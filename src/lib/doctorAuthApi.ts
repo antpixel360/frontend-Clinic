@@ -2,18 +2,68 @@ import { dispatchDoctorAuthChange } from "./doctorAuthEvents";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8080";
 
-// token helpers
+/* =========================
+   Types
+   ========================= */
+export interface OtpRequestResponse {
+  success?: boolean;
+  // add fields your backend returns (e.g., message, requestId)
+  [key: string]: unknown;
+}
+
+export interface OtpVerifyResponse {
+  token: string;
+  // maybe: doctorId?: string;
+  [key: string]: unknown;
+}
+
+export interface DoctorSummary {
+  // shape depends on backend; placeholder
+  name?: string;
+  todayAppointments?: number;
+  [key: string]: unknown;
+}
+
+export interface DoctorScheduleEntry {
+  time: string;
+  patientName?: string;
+  [key: string]: unknown;
+}
+
+export interface AppointmentCreated {
+  id?: string;
+  [key: string]: unknown;
+}
+
+export type AppointmentRequest = {
+  clinicId: string;
+  date: string;  // yyyy-MM-dd
+  mobile: string;
+  fullName: string;
+  gender: string;
+  dob: string;   // yyyy-MM-dd
+  city: string;
+  district: string;
+  state: string;
+};
+
+/* =========================
+   Token helpers
+   ========================= */
 export function saveDoctorToken(token: string) {
   localStorage.setItem("doctorToken", token);
-  dispatchDoctorAuthChange({ token, action: 'login' });
+  dispatchDoctorAuthChange({ token, action: "login" });
 }
+
 export function getDoctorToken(): string | null {
   return localStorage.getItem("doctorToken");
 }
+
 export function clearDoctorToken() {
   localStorage.removeItem("doctorToken");
-  dispatchDoctorAuthChange({ token: null, action: 'logout' });
+  dispatchDoctorAuthChange({ token: null, action: "logout" });
 }
+
 export function isDoctorLoggedIn(): boolean {
   return !!getDoctorToken();
 }
@@ -23,81 +73,122 @@ function doctorHeaders(): HeadersInit {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-// Auth flows
-export async function requestDoctorOtp(mobile: string) {
-  const res = await fetch(`${API_BASE}/api/auth/doctor/request-otp`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mobile }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as any)?.error || `OTP request failed (${res.status})`);
-  return data;
+/* =========================
+   Internal fetch helper
+   ========================= */
+async function jsonFetch<T = any>(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+  errorContext?: string
+): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(input, init);
+  } catch (networkErr: any) {
+    throw new Error(`${errorContext || "Request"} network error: ${networkErr?.message || networkErr}`);
+  }
+
+  let data: any;
+  try {
+    // attempt JSON; if not JSON, keep undefined
+    data = await res.json();
+  } catch {
+    data = undefined;
+  }
+
+  if (!res.ok) {
+    const detail = typeof data === "object" && data ? (data.error || JSON.stringify(data)) : res.statusText;
+    throw new Error(
+      `${errorContext || "Request"} failed (${res.status}): ${detail}`
+    );
+  }
+  return data as T;
 }
 
-export async function verifyDoctorOtp(mobile: string, code: string) {
-  const res = await fetch(`${API_BASE}/api/auth/doctor/verify-otp`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mobile, code }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as any)?.error || `OTP verification failed (${res.status})`);
-  const token = (data as any).token as string;
+/* =========================
+   Auth flows
+   ========================= */
+export async function requestDoctorOtp(mobile: string): Promise<OtpRequestResponse> {
+  return jsonFetch<OtpRequestResponse>(
+    `${API_BASE}/api/auth/doctor/request-otp`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mobile }),
+    },
+    "OTP request"
+  );
+}
+
+export async function verifyDoctorOtp(mobile: string, code: string): Promise<string> {
+  const data = await jsonFetch<OtpVerifyResponse>(
+    `${API_BASE}/api/auth/doctor/verify-otp`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mobile, code }),
+    },
+    "OTP verification"
+  );
+  const token = data.token;
   if (!token) throw new Error("Login failed: no token returned");
-  saveDoctorToken(token); // dispatches event
+  saveDoctorToken(token);
   return token;
 }
 
-// Doctor dashboard APIs (require Authorization header)
-export async function fetchDoctorSummary() {
-  const res = await fetch(`${API_BASE}/api/doctor/dashboard/summary`, {
-    headers: { ...doctorHeaders() },
-  });
-  if (res.status === 401) throw new Error("Please login");
-  if (!res.ok) throw new Error(`Dashboard fetch failed (${res.status})`);
-  return res.json();
+/* =========================
+   Doctor dashboard APIs
+   ========================= */
+export async function fetchDoctorSummary(): Promise<DoctorSummary> {
+  try {
+    return await jsonFetch<DoctorSummary>(
+      `${API_BASE}/api/doctor/dashboard/summary`,
+      { headers: { ...doctorHeaders() } },
+      "Dashboard summary"
+    );
+  } catch (e: any) {
+    if (/401/.test(e.message)) throw new Error("Please login");
+    throw e;
+  }
 }
 
-export async function fetchDoctorTodaySchedule() {
-  const res = await fetch(`${API_BASE}/api/doctor/dashboard/today-schedule`, {
-    headers: { ...doctorHeaders() },
-  });
-  if (res.status === 401) throw new Error("Please login");
-  if (!res.ok) throw new Error(`Dashboard fetch failed (${res.status})`);
-  return res.json();
+export async function fetchDoctorTodaySchedule(): Promise<DoctorScheduleEntry[] | any> {
+  try {
+    return await jsonFetch(
+      `${API_BASE}/api/doctor/dashboard/today-schedule`,
+      { headers: { ...doctorHeaders() } },
+      "Today schedule"
+    );
+  } catch (e: any) {
+    if (/401/.test(e.message)) throw new Error("Please login");
+    throw e;
+  }
 }
 
-// Booking (public by default; sends token if available so it links to the logged-in doctor)
-export type AppointmentRequest = {
-  clinicId: string;
-  date: string;        // yyyy-MM-dd
-  mobile: string;
-  fullName: string;
-  gender: string;
-  dob: string;         // yyyy-MM-dd
-  city: string;
-  district: string;
-  state: string;
-};
-
-export async function createAppointment(payload: AppointmentRequest) {
-  const res = await fetch(`${API_BASE}/api/appointments`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...doctorHeaders() },
-    body: JSON.stringify(payload),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`Booking failed (${res.status}) ${JSON.stringify(data)}`);
-  return data; // expected to be { id: ... } or AppointmentResponse
+/* =========================
+   Booking
+   ========================= */
+export async function createAppointment(payload: AppointmentRequest): Promise<AppointmentCreated> {
+  return jsonFetch<AppointmentCreated>(
+    `${API_BASE}/api/appointments`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...doctorHeaders() },
+      body: JSON.stringify(payload),
+    },
+    "Booking"
+  );
 }
 
-// Example admin API (already correct)
+/* =========================
+   Admin example
+   ========================= */
 export async function fetchAdminStats(token: string) {
-  const res = await fetch(`${API_BASE}/api/admin/dashboard/stats`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error("Failed to fetch stats");
-  return data;
+  return jsonFetch<any>(
+    `${API_BASE}/api/admin/dashboard/stats`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+    "Admin stats"
+  );
 }

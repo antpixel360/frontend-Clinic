@@ -4,9 +4,10 @@ import Navbar from "./components/Navbar";
 import Home from "./components/Home";
 import Locations from "./components/Locations";
 import Clinical from "./components/Clinical";
-
-import VideoConsult from "./components/videoconsult";
 import DoctorPortal from "./components/dashboard/DoctorPortal";
+import Services from "./components/Service";
+import About from "./components/About";
+import AnalyticsPage from "./components/AnalyticPage";
 
 // Smooth scroll manager: handles state-based section scrolling on home, and scroll-to-top elsewhere
 function ScrollManager() {
@@ -48,10 +49,16 @@ const App = () => {
               <section id="home">
                 <Home />
               </section>
-              {/* You can add other sections here with matching IDs used by Navbar */}
-              <section id="location" className="scroll-mt-28 pt-28">
+           
+                <section id="location" className="scroll-mt-28 pt-28">
                 <Locations />
+               
               </section>
+                  <section id="about" className="scroll-mt-28 pt-28">
+                <About />
+               
+              </section>
+            
             </>
           }
         />
@@ -63,17 +70,12 @@ const App = () => {
             </main>
           }
         />
-        <Route
-          path="/videoconsult"
-          element={
-            <main className="min-h-screen pt-28 px-0">
-              <VideoConsult />
-            </main>
-          }
-        />
+    
         <Route path="/doctor" element={<DoctorPortal />} />
         {/* Fallback to home */}
         <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/doctor/analytics" element={<AnalyticsPage />} />
       </Routes>
     </div>
   );
